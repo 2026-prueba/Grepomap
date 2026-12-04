@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title id="pageTitle">GrepoMap · Mapa de alianzas</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263852;--text:#e8eef8;--muted:#91a4bf;--gold:#e5b85c;--blue:#6fb7e9;--warn:#e5a93c;--err:#e06c6c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial}
+header{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:#101a2b}
+.brand-block{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:800;letter-spacing:.08em}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:11px;letter-spacing:.12em}
+.header-kpis{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.h-kpi{display:flex;align-items:baseline;gap:6px;background:#162337;border:1px solid #2b3f5c;border-radius:8px;padding:5px 11px}
+.h-kpi b{font-size:15px;color:var(--text)}
+.h-kpi small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.world-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.world-bar label{font-size:12px;color:var(--muted)}
+button,input,select{font:inherit;color:var(--text);background:#1b2a41;border:1px solid #334964;border-radius:8px;padding:8px 11px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button.primary{background:#a77b32;border-color:#c49a50;color:#101827;font-weight:700}
+
+/* Desplegables con banderas SVG reales */
+.custom-dd{position:relative;display:inline-block}
+.dd-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:190px;text-align:left;background:#1b2a41;border:1px solid #334964;border-radius:8px;padding:8px 11px;color:var(--text)}
+.dd-trigger:hover,.dd-trigger[aria-expanded="true"]{border-color:var(--gold)}
+.dd-label{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-arrow{font-size:11px;color:var(--muted);flex:none}
+.dd-menu{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:320px;overflow-y:auto;background:#132035;border:1px solid #415b7d;border-radius:8px;box-shadow:0 12px 28px #000b;z-index:25;display:none;padding:4px 0}
+.custom-dd.open .dd-menu{display:block}
+.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;cursor:pointer;white-space:nowrap;font-size:13px}
+.dd-opt:hover{background:#213552}
+.dd-opt.selected{background:#284266;color:#fff;font-weight:600}
+.dd-opt-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.flag-ico{width:20px;height:14px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.22);display:inline-block;vertical-align:middle}
+
+/* Buscador desplegable de alianzas/jugadores */
+.entity-picker{position:relative;margin-bottom:10px}
+.entity-search-wrap{position:relative;display:flex;align-items:center;gap:6px}
+.entity-search{width:100%;padding-right:30px}
+.clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:2px 7px;font-size:12px;border-radius:6px;background:#243753;border:1px solid #3c5475;color:#cbd8ea;display:none}
+.entity-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow-y:auto;background:#132035;border:1px solid #425d80;border-radius:8px;box-shadow:0 12px 28px #000c;z-index:30}
+.entity-picker.open .entity-dropdown{display:block}
+.entity-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #1e304a;cursor:pointer;font-size:13px}
+.entity-opt:last-child{border-bottom:none}
+.entity-opt:hover{background:#203452}
+.entity-opt.is-selected{background:#1b314d}
+.entity-opt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.entity-opt-badge{font-size:11px;color:var(--gold);flex:none}
+.entity-opt-count{font-size:11px;color:var(--muted);flex:none}
+
+/* Tabla de alianzas/jugadores seleccionados debajo del desplegable */
+.selected-table-wrap{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden;margin-bottom:12px}
+.selected-table{width:100%;border-collapse:collapse;font-size:12px}
+.selected-table th{background:#142136;color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.selected-table td{padding:7px 8px;border-bottom:1px solid #203149;vertical-align:middle}
+.selected-table tr:last-child td{border-bottom:none}
+.selected-table tr:hover td{background:#1c2d46}
+.tbl-check{width:15px;height:15px;padding:0;cursor:pointer;vertical-align:middle}
+.tbl-color{width:24px;height:20px;padding:1px;border-radius:5px;background:#17243a;border:1px solid #405571;cursor:pointer;vertical-align:middle}
+.tbl-name{font-weight:600;color:var(--text);word-break:break-word}
+.tbl-sub{font-size:11px;color:var(--muted)}
+.tbl-num{text-align:right;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl-remove{padding:2px 7px;font-size:11px;border-radius:6px;background:#271b24;border-color:#5b3341;color:#f3b5be}
+.tbl-remove:hover{border-color:#e06c6c;background:#3a202b}
+.swatches{display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap}
+.swatch{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.32);cursor:pointer;padding:0;flex:none;transition:transform .1s,box-shadow .1s}
+.swatch:hover{transform:scale(1.15);border-color:#fff}
+.swatch.selected{box-shadow:0 0 0 2px var(--gold);border-color:#fff}
+.empty-table{padding:11px;text-align:center;color:var(--muted);font-size:12px}
+
+.alert-banner{display:none;padding:9px 20px;background:#2a1d18;border-bottom:1px solid #694128;color:#ffd2b0;font-size:13px;align-items:center;justify-content:space-between;gap:12px}
+.alert-banner.error{background:#2d161b;border-bottom-color:#74323e;color:#ffc4cc}
+.alert-banner.info{background:#182638;border-bottom-color:#345175;color:#cfe2f7}
+main{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 64px);min-height:540px}
+body.has-alert main{height:calc(100vh - 104px)}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;overflow:auto}.mapwrap{position:relative;min-width:0;background:#0b1725}
+h3{margin:4px 0 10px;font-size:12px;color:#b9c9dc;text-transform:uppercase;letter-spacing:.1em}
+.search{width:100%;margin-bottom:8px}.search-wrap{position:relative}
+.filterrow{display:flex;gap:7px;margin:9px 0}.filterrow>*{min-width:0;flex:1}
+#map{width:100%;height:100%;display:block;cursor:grab}#map:active{cursor:grabbing}.side-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.side-toolbar button{background:var(--panel2);padding:6px 10px;font-size:12px}.status{position:absolute;bottom:12px;left:14px;padding:7px 10px;background:#111c2ddd;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
+.detail{margin-top:14px;padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:9px;min-height:90px}.detail h4{margin:0 0 7px}.muted{color:var(--muted)}.legend{font-size:11px;color:var(--muted);margin:6px 0 10px}.hint{font-size:11px;color:var(--muted);margin-top:12px}
+#tooltip{position:absolute;display:none;pointer-events:none;background:#101b2c;border:1px solid #516985;padding:8px 10px;border-radius:8px;z-index:3;box-shadow:0 8px 24px #0008;font-size:12px}
+@media(max-width:960px){main,body.has-alert main{height:auto;min-height:calc(100vh - 96px)}}
+@media(max-width:800px){main{grid-template-columns:300px 1fr}.side{padding:10px}}@media(max-width:620px){main{grid-template-columns:1fr;grid-template-rows:44vh 1fr;height:auto}.side{order:2}.mapwrap{height:52vh;order:1}}
+
+.ghost-panel{display:none;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:11px;margin-bottom:12px}
+.ghost-panel.active{display:block}
+.ghost-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ghost-top label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.ghost-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 6px}
+.ghost-field label{font-size:12px;color:#cbd8ea}
+.ghost-field input[type="number"]{width:120px;text-align:right;padding:6px 9px}
+.ghost-count{font-size:12px;color:var(--gold);font-weight:600;margin-top:6px}
+
+</style></head><body>
+<header>
+  <div class="brand-block">
+    <div>
+      <div class="brand">GREPO<span>MAP</span> · <span id="worldTag">—</span></div>
+      <div class="sub">CENTRO DE MAPAS Y ESTADÍSTICAS</div>
+    </div>
+    <div class="header-kpis" aria-label="Resumen del mundo">
+      <div class="h-kpi"><b id="townN">—</b><small>Ciudades</small></div>
+      <div class="h-kpi"><b id="playerN">—</b><small>Jugadores</small></div>
+    </div>
+  </div>
+  <div class="world-bar">
+    <label>País</label>
+    <div class="custom-dd" id="countryDd">
+      <button type="button" class="dd-trigger" id="countryTrigger" aria-expanded="false">
+        <span class="dd-label" id="countryTriggerLabel"></span>
+        <span class="dd-arrow">▼</span>
+      </button>
+      <div class="dd-menu" id="countryMenu"></div>
+    </div>
+
+    <label>Mundo</label>
+    <div class="custom-dd" id="serverDd">
+      <button type="button" class="dd-trigger" id="serverTrigger" style="min-width:240px" aria-expanded="false">
+        <span class="dd-label" id="serverTriggerLabel">Comprobando mundos…</span>
+        <span class="dd-arrow">▼</span>
+      </button>
+      <div class="dd-menu" id="serverMenu"></div>
+    </div>
+
+    <button id="scanBtn" title="Comprobar en tiempo real qué mundos tienen datos públicos accesibles">Comprobar mundos</button>
+    <button id="refresh" class="primary">↻ Actualizar datos</button>
+  </div>
+</header>
+<div id="alertBanner" class="alert-banner">
+  <span id="alertText"></span>
+  <button id="closeAlert" style="padding:4px 9px;font-size:12px">✕</button>
+</div>
+<main><aside class="side">
+<div class="side-toolbar"><button id="zin">＋</button><button id="zout">－</button><button id="home">Centrar mapa</button><button id="png">Exportar PNG</button></div>
+
+<h3 id="entityHeading">Alianzas · desplegable y seleccionadas</h3>
+<div class="filterrow" style="margin-top:0">
+  <select id="mode"><option value="alliance">Ver por alianzas</option><option value="player">Ver por jugadores</option><option value="ghost">Ver ciudades fantasmas</option></select>
+  <select id="sort"><option value="towns">Ordenar: ciudades</option><option value="points">Ordenar: puntos</option><option value="name">Ordenar: nombre</option></select>
+</div>
+
+<div class="ghost-panel" id="ghostPanel">
+  <div class="ghost-top">
+    <label><input type="checkbox" id="ghostEnabled" class="tbl-check" checked> Mostrar ciudades fantasmas en mapa</label>
+    <input type="color" id="ghostColor" class="tbl-color" value="#6fb7e9" title="Color de ciudades fantasmas">
+  </div>
+  <div class="swatches" id="ghostSwatches"></div>
+  <div class="ghost-field">
+    <label for="ghostMinPoints">Mínimo de puntos:</label>
+    <input type="number" id="ghostMinPoints" value="1000" min="0" step="100">
+  </div>
+  <div class="ghost-count" id="ghostSummary">0 ciudades fantasmas encontradas</div>
+</div>
+
+<div class="entity-picker" id="entityPicker">
+  <div class="entity-search-wrap">
+    <input id="entitySearch" class="entity-search" placeholder="Buscar y desplegar alianzas…" autocomplete="off">
+    <button id="clearEntitySearch" class="clear-btn" title="Limpiar búsqueda">✕</button>
+  </div>
+  <div class="entity-dropdown" id="entityDropdown"></div>
+</div>
+<div class="legend" id="entityLegend">Haz clic en el buscador para desplegar la lista y elegir las que quieras mostrar en el mapa.</div>
+
+<div class="selected-table-wrap" id="selectedTableWrap">
+  <table class="selected-table">
+    <thead>
+      <tr>
+        <th style="width:28px">Ver</th>
+        <th style="width:34px">Col.</th>
+        <th>Nombre</th>
+        <th style="text-align:right">Ciud.</th>
+        <th style="width:28px"></th>
+      </tr>
+    </thead>
+    <tbody id="selectedTableBody">
+      <tr><td colspan="5" class="empty-table">No hay alianzas seleccionadas. Usa el desplegable superior para añadirlas.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Filtrar ciudades en mapa</h3>
+<div class="search-wrap"><input id="search" class="search" placeholder="Filtrar ciudades (ciudad, jugador, alianza, mar 54…)"></div>
+
+<div class="detail" id="detail"><span class="muted">Selecciona un punto del mapa para consultar su ciudad.</span></div>
+<div class="hint" id="updated">Preparando GrepoMap…</div>
+</aside><section class="mapwrap"><canvas id="map"></canvas><div id="tooltip"></div><div class="status" id="mapstatus">Cargando datos…</div></section></main>
+<script>
+const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d');
+let data={players:{},alliances:{},towns:[],islands:[],counts:{}}, selected=new Set(), colors={}, mode='alliance', scale=1, ox=0,oy=0, dragging=false,lastX=0,lastY=0,visibleTowns=[],worldBounds={minX:0,maxX:1000,minY:0,maxY:1000};
+let currentCountry='es', currentServer='', currentWorld='', accessibleServers=[];
+
+const WORLD_NAMES_BY_COUNTRY={
+  es:{
+    '149':'Lemnos',
+    '148':'Poros',
+    '147':'Nero',
+    '146':'Thassos',
+    '145':'Kimolos',
+    '144':'Icaria',
+    '140':'Elasa',
+    '139':'Dokos',
+    '136':'Esmirna',
+    '133':'Kepoi'
+  },
+  en:{
+    '185':'Frixandros',
+    '184':'Echidnara',
+    '183':'Delpharon',
+    '182':'Calypsothalassa',
+    '181':'Bellerophonis',
+    '180':'Aeolusia',
+    '179':'Zygomal',
+    '178':'Xanthanon',
+    '177':'Theodorian',
+    '174':'Pytharas',
+    '161':'Chryses',
+    '151':'Omfori',
+    '143':'Falkonera',
+    '137':'Pylos',
+    '132':'Doriscos',
+    '112':'Naucratis'
+  }
+};
+
+function isKnownWorldName(name, server){
+  const clean=String(name||'').trim();
+  if(!clean)return false;
+  const srv=String(server||'').trim();
+  return !new RegExp(`^mundo\s+${srv.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`,'i').test(clean);
+}
+
+function formatWorldOptionText(country, server, customName=''){
+  const c=(country||getActiveCountryCode()).toLowerCase();
+  const srv=String(server||'').trim();
+  if(!srv)return 'Sin mundo';
+  const code=`${c}${srv}`;
+  const candidate=(customName || (WORLD_NAMES_BY_COUNTRY[c] && WORLD_NAMES_BY_COUNTRY[c][srv]) || '').trim();
+  const worldName=isKnownWorldName(candidate, srv) ? candidate : `Mundo ${srv}`;
+  return `${worldName} (${code})`;
+}
+
+function serverSortKeyDesc(a, b){
+  const sa=String(a.server||''), sb=String(b.server||'');
+  const na=/^\d+$/.test(sa), nb=/^\d+$/.test(sb);
+  if(na && nb)return Number(sb)-Number(sa);
+  if(na)return -1;
+  if(nb)return 1;
+  return sb.localeCompare(sa);
+}
+
+const FLAG_SVGS={
+  ar:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#74acdf"/><rect y="4.6" width="20" height="4.8" fill="#fff"/><circle cx="10" cy="7" r="1.5" fill="#f6b40e"/></svg>`,
+  br:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#009c3b"/><polygon points="10,1.6 18.2,7 10,12.4 1.8,7" fill="#ffdf00"/><circle cx="10" cy="7" r="2.7" fill="#002776"/></svg>`,
+  cz:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="7" fill="#fff"/><rect y="7" width="20" height="7" fill="#d7141a"/><polygon points="0,0 10,7 0,14" fill="#11457e"/></svg>`,
+  de:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#111"/><rect y="4.7" width="20" height="4.7" fill="#dd0000"/><rect y="9.4" width="20" height="4.6" fill="#ffce00"/></svg>`,
+  en:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#012169"/><path d="M0,0 L20,14 M20,0 L0,14" stroke="#fff" stroke-width="2.4"/><path d="M0,0 L20,14 M20,0 L0,14" stroke="#c8102e" stroke-width="1.2"/><path d="M10,0 V14 M0,7 H20" stroke="#fff" stroke-width="3.6"/><path d="M10,0 V14 M0,7 H20" stroke="#c8102e" stroke-width="2"/></svg>`,
+  es:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#aa151b"/><rect y="3.5" width="20" height="7" fill="#f1bf00"/><rect x="4.5" y="5.3" width="2" height="3.2" fill="#aa151b"/></svg>`,
+  fr:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="6.7" height="14" fill="#002395"/><rect x="6.7" width="6.6" height="14" fill="#fff"/><rect x="13.3" width="6.7" height="14" fill="#ed2939"/></svg>`,
+  gr:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#0d5eaf"/><path d="M0,2.3 H20 M0,5.4 H20 M0,8.6 H20 M0,11.7 H20" stroke="#fff" stroke-width="1.4"/><rect width="8" height="7.8" fill="#0d5eaf"/><path d="M4,0 V7.8 M0,3.9 H8" stroke="#fff" stroke-width="1.6"/></svg>`,
+  hu:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#ce2939"/><rect y="4.7" width="20" height="4.7" fill="#fff"/><rect y="9.4" width="20" height="4.6" fill="#477050"/></svg>`,
+  it:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="6.7" height="14" fill="#009246"/><rect x="6.7" width="6.6" height="14" fill="#fff"/><rect x="13.3" width="6.7" height="14" fill="#ce2b37"/></svg>`,
+  nl:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#ae1c28"/><rect y="4.7" width="20" height="4.7" fill="#fff"/><rect y="9.4" width="20" height="4.6" fill="#21468b"/></svg>`,
+  pl:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="7" fill="#fff"/><rect y="7" width="20" height="7" fill="#dc143c"/></svg>`,
+  pt:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="7.6" height="14" fill="#006600"/><rect x="7.6" width="12.4" height="14" fill="#ff0000"/><circle cx="7.6" cy="7" r="2.3" fill="#ffcc00"/></svg>`,
+  ro:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="6.7" height="14" fill="#002b7f"/><rect x="6.7" width="6.6" height="14" fill="#fcd116"/><rect x="13.3" width="6.7" height="14" fill="#ce1126"/></svg>`,
+  ru:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#fff"/><rect y="4.7" width="20" height="4.7" fill="#0039a6"/><rect y="9.4" width="20" height="4.6" fill="#d52b1e"/></svg>`,
+  sk:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#fff"/><rect y="4.7" width="20" height="4.7" fill="#0b4ea2"/><rect y="9.4" width="20" height="4.6" fill="#ee1c25"/><path d="M4.2,4.2 H7.8 V7.5 C7.8,9 6,9.8 6,9.8 C6,9.8 4.2,9 4.2,7.5 Z" fill="#ee1c25" stroke="#fff" stroke-width=".7"/></svg>`,
+  tr:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#e30a17"/><circle cx="8" cy="7" r="3.3" fill="#fff"/><circle cx="8.9" cy="7" r="2.6" fill="#e30a17"/><polygon points="12,7 13.7,7.5 12.7,6.1 12.7,7.9 13.7,6.5" fill="#fff"/></svg>`,
+  ts:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#18382c"/><circle cx="10" cy="7" r="4.2" fill="none" stroke="#d4af37" stroke-width="1.6"/></svg>`,
+  us:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#b22234"/><path d="M0,2.2 H20 M0,5.2 H20 M0,8.2 H20 M0,11.2 H20" stroke="#fff" stroke-width="1.2"/><rect width="8.5" height="7.5" fill="#3c3b6e"/></svg>`,
+  zz:`<svg class="flag-ico" viewBox="0 0 20 14"><rect width="20" height="14" fill="#c97a7e"/><text x="10" y="10" font-size="6.8" font-weight="bold" text-anchor="middle" fill="#111" font-family="Arial">BETA</text></svg>`
+};
+
+const COUNTRY_LIST=[
+  {code:'ar',name:'Argentina'},
+  {code:'br',name:'Brasil'},
+  {code:'cz',name:'Chequia'},
+  {code:'de',name:'Alemania'},
+  {code:'en',name:'Reino unido'},
+  {code:'es',name:'España'},
+  {code:'fr',name:'Francia'},
+  {code:'gr',name:'Grecia'},
+  {code:'hu',name:'Hungría'},
+  {code:'it',name:'Italia'},
+  {code:'nl',name:'Países Bajos'},
+  {code:'pl',name:'Polonia'},
+  {code:'pt',name:'Portugal'},
+  {code:'ro',name:'Rumanía'},
+  {code:'ru',name:'Rusia'},
+  {code:'sk',name:'Eslovaquia'},
+  {code:'tr',name:'Turquía'},
+  {code:'ts',name:'World Master'},
+  {code:'us',name:'EE. UU.'},
+  {code:'zz',name:'Beta'}
+];
+const COUNTRY_META=Object.fromEntries(COUNTRY_LIST.map(c=>[c.code,c]));
+
+function flagHtml(code){
+  return FLAG_SVGS[(code||'').toLowerCase()] || FLAG_SVGS.ts;
+}
+
+function countryText(c){
+  const code=(c||'es').toLowerCase();
+  const meta=COUNTRY_META[code];
+  return meta ? `${meta.name} (${meta.code})` : `${code.toUpperCase()} (${code})`;
+}
+
+function countryHtml(c){
+  const code=(c||'es').toLowerCase();
+  return `${flagHtml(code)}<span>${esc(countryText(code))}</span>`;
+}
+
+function setupCustomDropdowns(){
+  document.addEventListener('click',e=>{
+    document.querySelectorAll('.custom-dd.open').forEach(dd=>{
+      if(!dd.contains(e.target)){
+        dd.classList.remove('open');
+        const tr=dd.querySelector('.dd-trigger');
+        if(tr)tr.setAttribute('aria-expanded','false');
+      }
+    });
+    const picker=$('entityPicker');
+    if(picker && !picker.contains(e.target)){
+      picker.classList.remove('open');
+    }
+  });
+
+  ['countryDd','serverDd'].forEach(ddId=>{
+    const dd=$(ddId), tr=dd.querySelector('.dd-trigger');
+    tr.addEventListener('click',()=>{
+      const willOpen=!dd.classList.contains('open');
+      document.querySelectorAll('.custom-dd.open').forEach(other=>{
+        other.classList.remove('open');
+        other.querySelector('.dd-trigger')?.setAttribute('aria-expanded','false');
+      });
+      dd.classList.toggle('open',willOpen);
+      tr.setAttribute('aria-expanded',willOpen?'true':'false');
+    });
+  });
+}
+
+function renderCountryDropdown(){
+  const menu=$('countryMenu');
+  menu.innerHTML='';
+  for(const item of COUNTRY_LIST){
+    const opt=document.createElement('div');
+    opt.className='dd-opt'+(item.code===currentCountry?' selected':'');
+    opt.innerHTML=`<span class="dd-opt-left">${countryHtml(item.code)}</span>`;
+    opt.addEventListener('click',async()=>{
+      $('countryDd').classList.remove('open');
+      $('countryTrigger').setAttribute('aria-expanded','false');
+      if(item.code===currentCountry)return;
+      currentCountry=item.code;
+      renderCountryDropdown();
+      await scanCountryServers(currentCountry, false, '');
+    });
+    menu.appendChild(opt);
+  }
+  $('countryTriggerLabel').innerHTML=countryHtml(currentCountry);
+}
+
+const quickColors=['#161616','#FF0000','#399B1E','#FFFFFF','#0000FF','#FFFF00','#560056'];
+const palette=['#FF0000','#399B1E','#0000FF','#FFFF00','#560056','#FFFFFF','#161616','#e6a84b','#58b7d4','#c77bd5','#e47777','#65c5a5'];
+function colorFor(id){id=String(id||'0');if(!colors[id])colors[id]=id==='0'?'#78879a':palette[Object.keys(colors).filter(k=>k!=='0').length%palette.length];return colors[id]}
+const GHOST_ENTITY_ID='__ghost__';
+function isGhostTown(t){
+  const pid=String(t.player_id??'').trim();
+  if(!pid || pid==='0' || pid==='-1')return true;
+  return !Object.prototype.hasOwnProperty.call(data.players||{}, pid);
+}
+function getGhostMinPoints(){
+  const raw=Number($('ghostMinPoints')?.value);
+  return Number.isFinite(raw) && raw>=0 ? raw : 0;
+}
+function matchingGhostTowns(){
+  const minPts=getGhostMinPoints();
+  return (data.towns||[]).filter(t=>isGhostTown(t) && Number(t.points||0)>=minPts);
+}
+function getGhostColor(){
+  return colors[GHOST_ENTITY_ID] || $('ghostColor')?.value || '#6fb7e9';
+}
+function setGhostColor(hex){
+  colors[GHOST_ENTITY_ID]=hex;
+  if($('ghostColor'))$('ghostColor').value=hex;
+  document.querySelectorAll('#ghostSwatches .swatch').forEach(btn=>{
+    btn.classList.toggle('selected', btn.dataset.color.toUpperCase()===hex.toUpperCase());
+  });
+}
+function updateGhostSummary(){
+  if(!$('ghostSummary'))return;
+  const minPts=getGhostMinPoints();
+  const count=matchingGhostTowns().length;
+  $('ghostSummary').textContent=`${fmt(count)} ciudades fantasmas con ≥ ${fmt(minPts)} pts`;
+}
+function entityId(t){
+  if(mode==='ghost')return isGhostTown(t)?GHOST_ENTITY_ID:'';
+  if(mode==='player')return String(t.player_id||'0');
+  return String(allyFor(t)||'0');
+}
+function seaFor(x,y){const sx=Math.max(0,Math.min(9,Math.floor(Number(x||0)/100))),sy=Math.max(0,Math.min(9,Math.floor(Number(y||0)/100)));return `${sx}${sy}`}
+function resize(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,r.width*dpr);canvas.height=Math.max(1,r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+window.addEventListener('resize',resize);
+function fmt(n){return Number(n||0).toLocaleString('es-ES')}
+function allyFor(t){const p=data.players[t.player_id];return p?p.alliance_id:'0'}
+
+function showAlert(msg, kind='error'){
+  const banner=$('alertBanner');
+  if(!msg){
+    banner.style.display='none';
+    document.body.classList.remove('has-alert');
+    resize();
+    return;
+  }
+  banner.className='alert-banner '+kind;
+  $('alertText').textContent=msg;
+  banner.style.display='flex';
+  document.body.classList.add('has-alert');
+  resize();
+}
+$('closeAlert').onclick=()=>showAlert('');
+
+function townOffset(t){
+  const slot=Math.max(0,Math.min(19,Number(t.slot||0)));
+  const ring=slot<12?0:1;
+  const idx=ring===0?slot:(slot-12);
+  const count=ring===0?12:8;
+  const angle=(idx/count)*Math.PI*2 - Math.PI/2 + (ring*0.26);
+  const worldRad=ring===0?0.78:0.42;
+  const minPx=ring===0?6.2:3.2;
+  const pxDist=Math.max(worldRad*scale, minPx);
+  return {dx:Math.cos(angle)*pxDist, dy:Math.sin(angle)*pxDist};
+}
+
+function townScreenPos(t,sx,sy){
+  const off=townOffset(t);
+  return {px:sx(t.x)+off.dx, py:sy(t.y)+off.dy};
+}
+
+function filtered(){
+  const q=$('search').value.toLocaleLowerCase();
+  if(mode==='ghost'){
+    if(!$('ghostEnabled')?.checked)return [];
+    const minPts=getGhostMinPoints();
+    return (data.towns||[]).filter(t=>{
+      if(!isGhostTown(t))return false;
+      if(Number(t.points||0)<minPts)return false;
+      if(!q)return true;
+      return [t.name,'ciudad fantasma','fantasma','mar '+seaFor(t.x,t.y)].join(' ').toLocaleLowerCase().includes(q);
+    });
+  }
+  if(!selected.size)return [];
+  return (data.towns||[]).filter(t=>{
+    const id=entityId(t);
+    if(!selected.has(id))return false;
+    if(!q)return true;
+    const p=data.players[t.player_id]||{},a=data.alliances[p.alliance_id]||{};
+    return [t.name,p.name,a.name,'mar '+seaFor(t.x,t.y)].join(' ').toLocaleLowerCase().includes(q);
+  });
+}
+
+function drawSeas(w,h,sx,sy){
+  ctx.save();
+  ctx.font='600 11px system-ui, Segoe UI, Arial';
+  ctx.textAlign='left';
+  ctx.textBaseline='top';
+  for(let gx=0;gx<10;gx++){
+    for(let gy=0;gy<10;gy++){
+      const x0=sx(gx*100), y0=sy(gy*100), x1=sx((gx+1)*100), y1=sy((gy+1)*100);
+      const cw=x1-x0, ch=y1-y0;
+      if(x1<0||y1<0||x0>w||y0>h)continue;
+      if((gx+gy)%2===0){
+        ctx.fillStyle='rgba(255,255,255,0.015)';
+        ctx.fillRect(x0,y0,cw,ch);
+      }
+      ctx.strokeStyle='#223750';
+      ctx.lineWidth=1;
+      ctx.strokeRect(x0,y0,cw,ch);
+      if(cw>=34&&ch>=24){
+        ctx.fillStyle='rgba(145,164,191,0.42)';
+        ctx.fillText(`Mar ${gx}${gy}`,x0+6,y0+5);
+      }
+    }
+  }
+  ctx.strokeStyle='#395678';
+  ctx.lineWidth=1.5;
+  ctx.strokeRect(sx(0),sy(0),sx(1000)-sx(0),sy(1000)-sy(0));
+  ctx.restore();
+}
+
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1725';ctx.fillRect(0,0,w,h);
+ const sx=(x)=>ox+(x-worldBounds.minX)*scale, sy=(y)=>oy+(y-worldBounds.minY)*scale;
+ drawSeas(w,h,sx,sy);
+ if(!data.towns||!data.towns.length){
+   ctx.fillStyle='#a8b8cb';ctx.textAlign='center';ctx.font='16px system-ui';
+   ctx.fillText(`Sin datos disponibles para ${(currentWorld||'').toUpperCase()}`,w/2,h/2);
+   $('mapstatus').textContent=`Mostrando 0 de 0 ciudades · Zoom ${Math.round(scale*100)}%`;
+   return;
+ }
+ visibleTowns=filtered();
+
+ const islandCenters=new Map();
+ for(const t of visibleTowns){
+   const key=`${t.x},${t.y}`;
+   if(!islandCenters.has(key))islandCenters.set(key,{x:t.x,y:t.y});
+ }
+ const islRad=Math.max(8.5, 1.05*scale);
+ ctx.fillStyle='rgba(36, 56, 82, 0.42)';
+ ctx.strokeStyle='rgba(92, 123, 160, 0.35)';
+ ctx.lineWidth=1;
+ for(const isl of islandCenters.values()){
+   const ix=sx(isl.x), iy=sy(isl.y);
+   if(ix<-30||iy<-30||ix>w+30||iy>h+30)continue;
+   ctx.beginPath();
+   ctx.arc(ix,iy,islRad,0,Math.PI*2);
+   ctx.fill();
+   ctx.stroke();
+ }
+
+ const r=Math.max(2.3,Math.min(4.8,scale*.16));
+ for(const t of visibleTowns){
+   const {px,py}=townScreenPos(t,sx,sy);
+   if(px<-20||py<-20||px>w+20||py>h+20)continue;
+   const id=entityId(t), col=mode==='ghost'?getGhostColor():colorFor(id);
+   ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);
+   ctx.fillStyle=col;ctx.fill();
+   ctx.lineWidth=.85;
+   ctx.strokeStyle=col.toUpperCase()==='#161616'?'#91a4bf':'#09111d';
+   ctx.stroke();
+ }
+ const hint=mode==='ghost'?($('ghostEnabled')?.checked?'':' · Marca mostrar ciudades fantasmas en el panel izquierdo'):(selected.size?'':' · Busca y selecciona alianzas o jugadores en el panel izquierdo');
+ $('mapstatus').textContent=`Mostrando ${fmt(visibleTowns.length)} de ${fmt(data.towns.length)} ciudades · Zoom ${Math.round(scale*100)}%${hint}`;
+}
+
+function fit(){
+  worldBounds={minX:0,maxX:1000,minY:0,maxY:1000};
+  const w=canvas.clientWidth||800,h=canvas.clientHeight||600,pad=24;
+  scale=Math.max(.35,Math.min((w-pad*2)/1000,(h-pad*2)/1000));
+  ox=(w-1000*scale)/2;
+  oy=(h-1000*scale)/2;
+  draw();
+}
+
+function getAllEntitiesSorted(){
+  let entities=[];
+  if(mode==='player'){
+    entities=Object.values(data.players||{}).map(p=>{
+      const ally=data.alliances[p.alliance_id];
+      return {...p,entityId:String(p.id),towns:p.town_count||0,subName:ally?ally.name:'Sin alianza'};
+    });
+  }else{
+    let counts={};for(const t of (data.towns||[])){const id=String(allyFor(t));counts[id]=(counts[id]||0)+1}
+    entities=Object.values(data.alliances||{}).map(a=>({...a,entityId:String(a.id),towns:counts[String(a.id)]||a.town_count||0}));
+    if(counts['0'])entities.push({id:'0',entityId:'0',name:'Sin alianza',points:0,towns:counts['0']});
+  }
+
+  entities.sort((a,b)=>{
+    const s=$('sort').value;
+    return s==='name'?String(a.name||'').localeCompare(String(b.name||'')):s==='points'?(b.points||0)-(a.points||0):(b.towns||0)-(a.towns||0);
+  });
+  return entities;
+}
+
+function renderEntityDropdown(){
+  const dropdown=$('entityDropdown');
+  const q=$('entitySearch').value.trim().toLocaleLowerCase();
+  $('clearEntitySearch').style.display=q?'block':'none';
+
+  const allEntities=getAllEntitiesSorted();
+  const filteredEntities=q
+    ? allEntities.filter(ent=>[ent.name,ent.subName||''].join(' ').toLocaleLowerCase().includes(q))
+    : allEntities.slice(0, 80);
+
+  dropdown.innerHTML='';
+  if(!filteredEntities.length){
+    dropdown.innerHTML=`<div class="entity-opt" style="cursor:default;color:var(--muted)">No hay coincidencias para "${esc(q)}".</div>`;
+    return;
+  }
+
+  for(const ent of filteredEntities){
+    const id=ent.entityId;
+    const isSel=selected.has(id);
+    const row=document.createElement('div');
+    row.className='entity-opt'+(isSel?' is-selected':'');
+    const subHtml=mode==='player'&&ent.subName?` <span class="muted">(${esc(ent.subName)})</span>`:'';
+    const badgeHtml=isSel?'<span class="entity-opt-badge">✓ En tabla</span>':'<span class="entity-opt-badge" style="color:var(--muted)">+ Añadir</span>';
+    row.innerHTML=`<span class="entity-opt-name" title="${esc(ent.name)}">${esc(ent.name)}${subHtml}</span><span class="entity-opt-count">${fmt(ent.towns)} ciud.</span>${badgeHtml}`;
+    row.addEventListener('click',()=>{
+      selected.add(id);
+      colorFor(id);
+      renderSelectedTable();
+      renderEntityDropdown();
+      draw();
+    });
+    dropdown.appendChild(row);
+  }
+}
+
+function syncModeControls(){
+  const isGhost=mode==='ghost';
+  $('ghostPanel').classList.toggle('active', isGhost);
+  $('entityPicker').style.display=isGhost?'none':'';
+  $('entityLegend').style.display=isGhost?'none':'';
+  $('selectedTableWrap').style.display=isGhost?'none':'';
+  $('sort').style.display=isGhost?'none':'';
+  if(isGhost){
+    updateGhostSummary();
+  }
+}
+
+function renderSelectedTable(){
+  syncModeControls();
+  if(mode==='ghost'){
+    $('entityHeading').textContent='Ciudades fantasmas';
+    return;
+  }
+  const tbody=$('selectedTableBody');
+  const noun=mode==='player'?'jugadores':'alianzas';
+  $('entityHeading').textContent=(mode==='player'?'Jugadores':'Alianzas')+` (${fmt(selected.size)} en tabla)`;
+  $('entitySearch').placeholder=mode==='player'?'Buscar y desplegar jugadores…':'Buscar y desplegar alianzas…';
+
+  if(!selected.size){
+    tbody.innerHTML=`<tr><td colspan="5" class="empty-table">No hay ${noun} seleccionadas. Usa el desplegable superior para añadirlas.</td></tr>`;
+    return;
+  }
+
+  const byId=new Map(getAllEntitiesSorted().map(e=>[e.entityId,e]));
+  const items=[...selected].map(id=>byId.get(id) || {entityId:id,name:id==='0'?'Sin alianza':`ID ${id}`,towns:0,subName:''});
+
+  tbody.innerHTML='';
+  for(const ent of items){
+    const id=ent.entityId;
+    const currentCol=colorFor(id).toUpperCase();
+    const tr=document.createElement('tr');
+    const swatchesHtml=quickColors.map(c=>`<button type="button" class="swatch${currentCol===c.toUpperCase()?' selected':''}" data-color="${c}" style="background:${c}" title="Color ${c}"></button>`).join('');
+    const subLine=(mode==='player'&&ent.subName)?`<div class="tbl-sub">${esc(ent.subName)}</div>`:'';
+
+    tr.innerHTML=`
+      <td><input type="checkbox" class="tbl-check" checked title="Visible en el mapa"></td>
+      <td><input type="color" class="tbl-color" value="${colorFor(id)}" title="Color para ${esc(ent.name)}"></td>
+      <td>
+        <div class="tbl-name" title="${esc(ent.name)}">${esc(ent.name)}</div>
+        ${subLine}
+        <div class="swatches">${swatchesHtml}</div>
+      </td>
+      <td class="tbl-num">${fmt(ent.towns)}</td>
+      <td><button type="button" class="tbl-remove" title="Quitar de la tabla">✕</button></td>
+    `;
+
+    const cb=tr.querySelector('.tbl-check');
+    const picker=tr.querySelector('.tbl-color');
+    const removeBtn=tr.querySelector('.tbl-remove');
+
+    const applyColor=(hex)=>{
+      colors[id]=hex;
+      picker.value=hex;
+      tr.querySelectorAll('.swatch').forEach(btn=>btn.classList.toggle('selected',btn.dataset.color.toUpperCase()===hex.toUpperCase()));
+      draw();
+    };
+
+    cb.addEventListener('change',e=>{
+      if(e.target.checked)selected.add(id);
+      else selected.delete(id);
+      renderEntityDropdown();
+      draw();
+    });
+
+    picker.addEventListener('input',e=>applyColor(e.target.value));
+    tr.querySelectorAll('.swatch').forEach(btn=>{
+      btn.addEventListener('click',()=>applyColor(btn.dataset.color));
+    });
+
+    removeBtn.addEventListener('click',()=>{
+      selected.delete(id);
+      renderSelectedTable();
+      renderEntityDropdown();
+      draw();
+    });
+
+    tbody.appendChild(tr);
+  }
+}
+
+function getActiveCountryCode(){
+  return (currentCountry||'es').toLowerCase();
+}
+
+function renderAccessibleServerDropdown(servers, preferredServer){
+  accessibleServers=(Array.isArray(servers)?servers.slice():[]).sort(serverSortKeyDesc);
+  const menu=$('serverMenu');
+  menu.innerHTML='';
+  if(!accessibleServers.length){
+    currentServer='';
+    currentWorld='';
+    $('serverTriggerLabel').textContent='Sin mundos accesibles';
+    $('worldTag').textContent='—';
+    $('pageTitle').textContent='GrepoMap · Mapa de alianzas';
+    return;
+  }
+
+  const match=preferredServer ? accessibleServers.find(s=>String(s.server)===String(preferredServer)) : null;
+  const chosen=match || accessibleServers[0];
+  currentServer=String(chosen.server);
+  currentWorld=String(chosen.world || `${getActiveCountryCode()}${currentServer}`);
+
+  for(const item of accessibleServers){
+    const srvCode=String(item.server);
+    const cCode=String(item.country||getActiveCountryCode()).toLowerCase();
+    const labelText=formatWorldOptionText(cCode, srvCode, item.world_name||'');
+    const opt=document.createElement('div');
+    opt.className='dd-opt'+(srvCode===currentServer?' selected':'');
+    opt.innerHTML=`<span class="dd-opt-left"><span>${esc(labelText)}</span></span>`;
+    opt.addEventListener('click',async()=>{
+      $('serverDd').classList.remove('open');
+      $('serverTrigger').setAttribute('aria-expanded','false');
+      if(srvCode===currentServer)return;
+      currentServer=srvCode;
+      currentWorld=`${getActiveCountryCode()}${srvCode}`;
+      renderAccessibleServerDropdown(accessibleServers, currentServer);
+      $('worldTag').textContent=currentWorld.toUpperCase();
+      $('pageTitle').textContent=`GrepoMap · ${currentWorld.toUpperCase()}`;
+      await loadWorld(currentWorld, false);
+    });
+    menu.appendChild(opt);
+  }
+
+  const activeCCode=String(chosen.country||getActiveCountryCode()).toLowerCase();
+  const activeLabel=formatWorldOptionText(activeCCode, currentServer, chosen.world_name||'');
+  $('serverTriggerLabel').innerHTML=`<span>${esc(activeLabel)}</span>`;
+  $('worldTag').textContent=currentWorld.toUpperCase();
+  $('pageTitle').textContent=`GrepoMap · ${currentWorld.toUpperCase()}`;
+}
+
+function setWorldUI(country, server){
+  currentCountry=(country||'es').toLowerCase().trim();
+  currentServer=String(server||'').trim();
+  currentWorld=currentServer?`${currentCountry}${currentServer}`:'';
+  const tag=currentWorld ? currentWorld.toUpperCase() : '—';
+  $('worldTag').textContent=tag;
+  $('pageTitle').textContent=currentWorld ? `GrepoMap · ${tag}` : 'GrepoMap · Mapa de alianzas';
+  renderCountryDropdown();
+}
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showDetail(t){
+  const p=data.players[t.player_id]||{},a=data.alliances[p.alliance_id]||{};
+  const ghostTag=isGhostTown(t)?' <span style="color:var(--gold)">(Ciudad fantasma)</span>':'';
+  $('detail').innerHTML=`<h4>${esc(t.name)}${ghostTag}</h4><div><b>Jugador:</b> ${esc(p.name||'Sin propietario (Fantasma)')}</div><div><b>Alianza:</b> ${esc(a.name||'Sin alianza')}</div><div><b>Mar:</b> Mar ${seaFor(t.x,t.y)} (${t.x}, ${t.y} · hueco ${Number(t.slot||0)+1})</div><div><b>Puntos de ciudad:</b> ${fmt(t.points)}</div><div><b>Jugador:</b> ${fmt(p.points)} puntos · ${fmt(p.town_count)} ciudades</div>`;
+}
+
+function load(payload){
+  data=payload.data||data;
+  if(payload.world || data.world){
+    const w=String(payload.world || data.world);
+    const match=w.match(/^([a-z]+)([a-z0-9]+)$/i);
+    if(match)setWorldUI(match[1],match[2]);
+  }
+  if(Array.isArray(payload.accessible_servers)){
+    renderAccessibleServerDropdown(payload.accessible_servers, currentServer);
+  }
+  const c=data.counts||{};
+  $('townN').textContent=fmt(c.towns);
+  $('playerN').textContent=fmt(c.players);
+  renderSelectedTable();
+  renderEntityDropdown();
+  draw();
+  let when=data.updated?new Date(data.updated*1000).toLocaleString('es-ES'):'sin descargar';
+  const statusMsg=payload.status?.message||'';
+  const activeEntry=accessibleServers.find(s=>String(s.server)===String(currentServer));
+  const worldLabel=formatWorldOptionText(currentCountry, currentServer, activeEntry?.world_name||'');
+  $('updated').textContent=`${countryText(currentCountry)} · ${worldLabel} · Última actualización: ${when}. ${statusMsg}`;
+
+  if(payload.status?.state==='error' || (!c.towns && !c.players)){
+    const reason=statusMsg || `No hay datos accesibles para ${(currentWorld||'').toUpperCase()}.`;
+    showAlert(`Aviso (${(currentWorld||'').toUpperCase()}): ${reason}`, 'error');
+  }else if(payload.status?.state==='info'){
+    showAlert(statusMsg, 'info');
+  }else{
+    showAlert('');
+  }
+}
+
+async function scanCountryServers(country, forceScan=false, preferredServer=''){
+  const c=(country||getActiveCountryCode()).toLowerCase();
+  $('scanBtn').disabled=true;
+  $('scanBtn').textContent='Comprobando…';
+  $('serverTriggerLabel').textContent='Comprobando mundos…';
+  $('serverMenu').innerHTML='';
+  try{
+    const qs=`?country=${encodeURIComponent(c)}${forceScan?'&force=1':''}`;
+    const r=await fetch('/api/servers'+qs);
+    const res=await r.json();
+    const servers=(res.servers||[]).slice().sort(serverSortKeyDesc);
+    if(!servers.length){
+      renderAccessibleServerDropdown([], '');
+      const msg=res.message || `No se encontraron mundos con datos públicos accesibles para ${countryText(c)}.`;
+      showAlert(msg, 'error');
+      $('updated').textContent=msg;
+      return;
+    }
+    showAlert('');
+    const targetSrv=preferredServer && servers.some(s=>String(s.server)===String(preferredServer))
+      ? String(preferredServer)
+      : String(servers[0].server);
+    renderAccessibleServerDropdown(servers, targetSrv);
+    await loadWorld(`${c}${currentServer}`, false);
+  }catch(e){
+    renderAccessibleServerDropdown([], '');
+    showAlert('Error al comprobar mundos disponibles: '+e, 'error');
+  }finally{
+    $('scanBtn').disabled=false;
+    $('scanBtn').textContent='Comprobar mundos';
+  }
+}
+
+async function loadWorld(worldId, forceRefresh=false){
+  if(!worldId){
+    showAlert('No hay ningún mundo seleccionado con datos accesibles.', 'error');
+    return;
+  }
+  selected.clear();
+  $('refresh').disabled=true;
+  $('serverTrigger').disabled=true;
+  $('updated').textContent=`Cargando ${worldId.toUpperCase()}…`;
+  try{
+    const endpoint=forceRefresh?'/api/refresh':'/api/data';
+    const r=await fetch(`${endpoint}?world=${encodeURIComponent(worldId)}`);
+    load(await r.json());
+  }catch(e){
+    showAlert(`Error al cargar ${worldId.toUpperCase()}: ${e}`, 'error');
+  }finally{
+    $('refresh').disabled=false;
+    $('serverTrigger').disabled=false;
+  }
+}
+
+async function getData(worldParam){
+  try{
+    const qs=worldParam?`?world=${encodeURIComponent(worldParam)}`:'';
+    const r=await fetch('/api/data'+qs);
+    const payload=await r.json();
+    if(Array.isArray(payload.accessible_servers) && payload.accessible_servers.length){
+      renderAccessibleServerDropdown(payload.accessible_servers, currentServer);
+    }
+    load(payload);
+  }catch(e){
+    showAlert('No se pudo conectar con el servidor local.', 'error');
+  }
+}
+
+$('scanBtn').onclick=()=>scanCountryServers(getActiveCountryCode(), true, '');
+$('refresh').onclick=()=>loadWorld(currentWorld || `${getActiveCountryCode()}${currentServer}`, true);
+
+$('entitySearch').addEventListener('focus',()=>{
+  $('entityPicker').classList.add('open');
+  renderEntityDropdown();
+});
+$('entitySearch').addEventListener('input',()=>{
+  $('entityPicker').classList.add('open');
+  renderEntityDropdown();
+});
+$('clearEntitySearch').onclick=()=>{
+  $('entitySearch').value='';
+  renderEntityDropdown();
+  $('entityPicker').classList.add('open');
+  $('entitySearch').focus();
+};
+
+$('search').addEventListener('input',draw);
+$('sort').onchange=()=>{renderEntityDropdown();renderSelectedTable();};
+$('mode').onchange=e=>{
+  mode=e.target.value;
+  selected.clear();
+  $('entitySearch').value='';
+  renderEntityDropdown();
+  renderSelectedTable();
+  draw();
+};
+
+function zoomAt(f,px,py){
+  const nextScale=Math.max(.1,Math.min(20,scale*f));
+  const actualF=nextScale/scale;
+  if(Math.abs(actualF-1)<1e-6)return;
+  ox=px-(px-ox)*actualF;
+  oy=py-(py-oy)*actualF;
+  scale=nextScale;
+  draw();
+}
+function zoom(f){zoomAt(f,canvas.clientWidth/2,canvas.clientHeight/2)}
+$('zin').onclick=()=>zoom(1.3);$('zout').onclick=()=>zoom(1/1.3);$('home').onclick=fit;
+$('png').onclick=()=>{const a=document.createElement('a');a.download=`grepomap-${currentWorld||'mapa'}.png`;a.href=canvas.toDataURL('image/png');a.click()};
+canvas.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?1.12:1/1.12;zoomAt(f,e.offsetX,e.offsetY)},{passive:false});
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+
+function findNearestTown(x,y,maxDist){
+  const sx=(wx)=>ox+(wx-worldBounds.minX)*scale, sy=(wy)=>oy+(wy-worldBounds.minY)*scale;
+  let nearest=null,dist=maxDist;
+  for(const t of visibleTowns){
+    const {px,py}=townScreenPos(t,sx,sy);
+    const d=Math.hypot(px-x,py-y);
+    if(d<dist){dist=d;nearest=t}
+  }
+  return nearest;
+}
+
+canvas.addEventListener('pointermove',e=>{
+  if(dragging){ox+=e.clientX-lastX;oy+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;draw();return}
+  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const nearest=findNearestTown(x,y,10);
+  const tip=$('tooltip');
+  if(nearest){
+    const p=data.players[nearest.player_id]||{},a=data.alliances[p.alliance_id]||{};
+    tip.style.display='block';
+    tip.style.left=Math.min(x+15,canvas.clientWidth-230)+'px';
+    tip.style.top=Math.max(8,y+12)+'px';
+    const ownerLabel=isGhostTown(nearest)?'Ciudad fantasma':(p.name||'Sin propietario');
+    tip.innerHTML=`<b>${esc(nearest.name)} - ${fmt(nearest.points)} puntos</b><br>${esc(ownerLabel)}<br>${esc(a.name||'Sin alianza')} · Mar ${seaFor(nearest.x,nearest.y)} (${nearest.x},${nearest.y})`;
+  }else tip.style.display='none';
+});
+
+canvas.addEventListener('pointerup',e=>{
+  if(!dragging)return;
+  dragging=false;
+  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const nearest=findNearestTown(x,y,10);
+  if(nearest)showDetail(nearest);
+});
+
+function initGhostControls(){
+  colors[GHOST_ENTITY_ID]='#6fb7e9';
+  const swWrap=$('ghostSwatches');
+  if(swWrap){
+    swWrap.innerHTML=quickColors.map(c=>`<button type="button" class="swatch" data-color="${c}" style="background:${c}" title="Color ${c}"></button>`).join('');
+    swWrap.querySelectorAll('.swatch').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        setGhostColor(btn.dataset.color);
+        draw();
+      });
+    });
+  }
+  $('ghostColor')?.addEventListener('input',e=>{
+    setGhostColor(e.target.value);
+    draw();
+  });
+  $('ghostEnabled')?.addEventListener('change',()=>{
+    draw();
+  });
+  $('ghostMinPoints')?.addEventListener('input',()=>{
+    updateGhostSummary();
+    draw();
+  });
+}
+initGhostControls();
+setupCustomDropdowns();
+renderCountryDropdown();
+fit();
+(async function init(){
+  await getData();
+  if(!accessibleServers.length){
+    await scanCountryServers(currentCountry, false, '');
+  }
+})();
+setInterval(()=>{if(currentWorld)getData(currentWorld);},60000);
+setTimeout(resize,100);
+</script></body></html>
