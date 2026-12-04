@@ -12,6 +12,38 @@ SUPPORTED_COUNTRIES = [
     "nl", "pl", "pt", "ro", "ru", "sk", "tr", "ts", "us", "zz"
 ]
 
+KNOWN_WORLD_NAMES = {
+    "es": {
+        "149": "Lemnos",
+        "148": "Poros",
+        "147": "Nero",
+        "146": "Thassos",
+        "145": "Kimolos",
+        "144": "Icaria",
+        "140": "Elasa",
+        "139": "Dokos",
+        "136": "Esmirna",
+        "133": "Kepoi",
+    },
+    "en": {
+        "185": "Frixandros",
+        "184": "Echidnara",
+        "183": "Delpharon",
+        "182": "Calypsothalassa",
+        "181": "Bellerophonis",
+        "180": "Aeolusia",
+        "179": "Zygomal",
+        "178": "Xanthanon",
+        "177": "Theodorian",
+        "174": "Pytharas",
+        "161": "Chryses",
+        "151": "Omfori",
+        "143": "Falkonera",
+        "137": "Pylos",
+        "132": "Doriscos",
+        "112": "Naucratis",
+    },
+}
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "datos")
