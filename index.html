@@ -89,6 +89,38 @@ h3{margin:4px 0 10px;font-size:12px;color:#b9c9dc;text-transform:uppercase;lette
 .ghost-field input[type="number"]{width:120px;text-align:right;padding:6px 9px}
 .ghost-count{font-size:12px;color:var(--gold);font-weight:600;margin-top:6px}
 
+.comp-panel{display:none;margin-bottom:12px}
+.comp-panel.active{display:block}
+.comp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.comp-active-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:160px}
+.comp-active-wrap label{font-size:12px;color:var(--muted);white-space:nowrap}
+.comp-active-wrap select{flex:1;min-width:0;padding:6px 8px;font-size:12px}
+.comp-add-btn{padding:6px 10px;font-size:12px;background:#1c314e;border-color:#3d5c85;color:#e8eef8;font-weight:600;white-space:nowrap}
+.comp-add-btn:disabled{opacity:.45;cursor:not-allowed}
+.comp-allies-wrap{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden;margin-bottom:12px}
+.comp-allies-table{width:100%;border-collapse:collapse;font-size:12px}
+.comp-allies-table th{background:#142136;color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.comp-allies-table td{padding:6px 8px;border-bottom:1px solid #203149;vertical-align:middle}
+.comp-allies-table tr:last-child td{border-bottom:none}
+.comp-band-dot{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none;border:1px solid rgba(255,255,255,.35)}
+.comp-band-cell{display:flex;align-items:center;gap:6px}
+.comp-band-select{padding:3px 6px;font-size:11px;border-radius:6px;max-width:125px}
+.comp-stats-box{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:10px;margin-top:8px;margin-bottom:12px}
+.comp-stats-title{font-size:11px;font-weight:700;color:#b9c9dc;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.comp-band-card{border:1px solid #243752;background:#132035;border-radius:8px;padding:8px 9px;margin-bottom:8px}
+.comp-band-card:last-child{margin-bottom:0}
+.comp-band-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.comp-band-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.comp-band-name-input{background:#18273e;border:1px solid #304766;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700;color:var(--text);min-width:0;flex:1;max-width:155px}
+.comp-band-name-input:focus{outline:none;border-color:var(--gold)}
+.comp-band-actions{display:flex;align-items:center;gap:5px;flex:none}
+.comp-del-btn{padding:2px 6px;font-size:11px;border-radius:6px;background:#271b24;border-color:#5b3341;color:#f3b5be}
+.comp-del-btn:hover{border-color:#e06c6c;background:#3a202b}
+.comp-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.comp-metric{background:#0f1929;border:1px solid #22354f;border-radius:6px;padding:5px 6px;text-align:center}
+.comp-metric small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.comp-metric b{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.comp-band-allies{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
 </style></head><body>
 <header>
   <div class="brand-block">
@@ -133,7 +165,7 @@ h3{margin:4px 0 10px;font-size:12px;color:#b9c9dc;text-transform:uppercase;lette
 
 <h3 id="entityHeading">Alianzas · desplegable y seleccionadas</h3>
 <div class="filterrow" style="margin-top:0">
-  <select id="mode"><option value="alliance">Ver por alianzas</option><option value="player">Ver por jugadores</option><option value="ghost">Ver ciudades fantasmas</option></select>
+  <select id="mode"><option value="alliance">Ver por alianzas</option><option value="player">Ver por jugadores</option><option value="ghost">Ver ciudades fantasmas</option><option value="comparison">Comparación</option></select>
   <select id="sort"><option value="towns">Ordenar: ciudades</option><option value="points">Ordenar: puntos</option><option value="name">Ordenar: nombre</option></select>
 </div>
 
@@ -174,6 +206,40 @@ h3{margin:4px 0 10px;font-size:12px;color:#b9c9dc;text-transform:uppercase;lette
       <tr><td colspan="5" class="empty-table">No hay alianzas seleccionadas. Usa el desplegable superior para añadirlas.</td></tr>
     </tbody>
   </table>
+</div>
+
+<div class="comp-panel" id="compPanel">
+  <div class="comp-toolbar">
+    <div class="comp-active-wrap">
+      <label for="compActiveBand">Bando activo:</label>
+      <select id="compActiveBand"></select>
+    </div>
+    <button type="button" class="comp-add-btn" id="compAddBandBtn">+ Añadir bando</button>
+  </div>
+
+  <div class="comp-allies-wrap" id="compAlliesWrap">
+    <table class="comp-allies-table">
+      <thead>
+        <tr>
+          <th style="width:28px">Ver</th>
+          <th>Alianza</th>
+          <th style="width:132px">Bando</th>
+          <th style="width:28px"></th>
+        </tr>
+      </thead>
+      <tbody id="compAlliesBody">
+        <tr><td colspan="4" class="empty-table">Busca una alianza arriba para añadirla al bando activo.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="comp-stats-box" id="compStatsBox">
+    <div class="comp-stats-title">
+      <span>Estadísticas por bando</span>
+      <span id="compBandCountLabel" style="color:var(--gold)">0 / 5 bandos</span>
+    </div>
+    <div id="compStatsList"></div>
+  </div>
 </div>
 
 <h3>Filtrar ciudades en mapa</h3>
@@ -748,9 +814,12 @@ function showDetail(t){
 }
 
 function load(payload){
+  const prevWorld=(currentWorld||'').toLowerCase();
   data=payload.data||data;
+  let nextWorld=prevWorld;
   if(payload.world || data.world){
     const w=String(payload.world || data.world);
+    nextWorld=w.toLowerCase();
     const match=w.match(/^([a-z]+)([a-z0-9]+)$/i);
     if(match)setWorldUI(match[1],match[2]);
   }
@@ -760,6 +829,7 @@ function load(payload){
   const c=data.counts||{};
   $('townN').textContent=fmt(c.towns);
   $('playerN').textContent=fmt(c.players);
+  if(mode==='comparison' && prevWorld && nextWorld && prevWorld!==nextWorld){ comparisonAssignments={}; }
   renderSelectedTable();
   renderEntityDropdown();
   draw();
@@ -867,7 +937,7 @@ $('clearEntitySearch').onclick=()=>{
 
 $('search').addEventListener('input',draw);
 $('sort').onchange=()=>{renderEntityDropdown();renderSelectedTable();};
-$('mode').onchange=e=>{
+$('mode').onchange=e=>{ if(mode==='comparison'){ comparisonAssignments={}; } 
   mode=e.target.value;
   selected.clear();
   $('entitySearch').value='';
@@ -961,4 +1031,458 @@ fit();
 })();
 setInterval(()=>{if(currentWorld)getData(currentWorld);},60000);
 setTimeout(resize,100);
+
+const MAX_COMPARISON_BANDS = 5;
+const BAND_DEFAULT_COLORS = ['#FF0000', '#399B1E', '#0000FF', '#FFFF00', '#560056'];
+let comparisonBands = [];
+let activeBandId = '';
+let comparisonAssignments = {}; // allianceId -> { bandId, visible }
+
+function ensureInitialBands(){
+  if(!comparisonBands.length){
+    comparisonBands = [
+      { id: 'band_1', name: 'Bando 1', color: BAND_DEFAULT_COLORS[0], visible: true },
+      { id: 'band_2', name: 'Bando 2', color: BAND_DEFAULT_COLORS[1], visible: true }
+    ];
+    activeBandId = comparisonBands[0].id;
+  }
+  if(!comparisonBands.some(b => b.id === activeBandId)){
+    activeBandId = comparisonBands[0]?.id || '';
+  }
+}
+
+function getBandById(bandId){
+  return comparisonBands.find(b => b.id === bandId) || null;
+}
+
+function getAllianceMetrics(allianceId){
+  const aid = String(allianceId || '0');
+  const ally = (data.alliances || {})[aid] || null;
+  const townsList = (data.towns || []).filter(t => String(allyFor(t)) === aid);
+  const playerIds = new Set();
+  let townsPointsSum = 0;
+
+  for(const t of townsList){
+    townsPointsSum += Number(t.points || 0);
+    const pid = String(t.player_id || '').trim();
+    if(pid && pid !== '0' && pid !== '-1'){
+      playerIds.add(pid);
+    }
+  }
+
+  for(const p of Object.values(data.players || {})){
+    if(String(p.alliance_id || '0') === aid){
+      playerIds.add(String(p.id));
+    }
+  }
+
+  let points = Number(ally?.points || 0);
+  if(!points){
+    for(const pid of playerIds){
+      points += Number((data.players || {})[pid]?.points || 0);
+    }
+    if(!points) points = townsPointsSum;
+  }
+
+  const townsCount = townsList.length || Number(ally?.town_count || 0);
+  const playersCount = playerIds.size || Number(ally?.members || 0);
+
+  return {
+    id: aid,
+    name: aid === '0' ? 'Sin alianza' : (ally?.name || `Alianza ${aid}`),
+    points,
+    players: playersCount,
+    towns: townsCount
+  };
+}
+
+function getBandStats(bandId){
+  const band = getBandById(bandId);
+  if(!band) return { points: 0, players: 0, towns: 0, allies: [] };
+
+  const assignedEntries = Object.entries(comparisonAssignments)
+    .filter(([, cfg]) => cfg && cfg.bandId === bandId);
+
+  const uniquePlayerIds = new Set();
+  let totalPoints = 0;
+  let totalTowns = 0;
+  const allyNames = [];
+
+  for(const [aid, cfg] of assignedEntries){
+    const m = getAllianceMetrics(aid);
+    allyNames.push(`${m.name}${cfg.visible === false ? ' (oculta)' : ''}`);
+    totalPoints += m.points;
+    totalTowns += m.towns;
+    for(const t of (data.towns || [])){
+      if(String(allyFor(t)) === String(aid)){
+        const pid = String(t.player_id || '').trim();
+        if(pid && pid !== '0' && pid !== '-1') uniquePlayerIds.add(pid);
+      }
+    }
+    for(const p of Object.values(data.players || {})){
+      if(String(p.alliance_id || '0') === String(aid)){
+        uniquePlayerIds.add(String(p.id));
+      }
+    }
+  }
+
+  return {
+    points: totalPoints,
+    players: uniquePlayerIds.size,
+    towns: totalTowns,
+    allies: allyNames
+  };
+}
+
+function addComparisonBand(){
+  ensureInitialBands();
+  if(comparisonBands.length >= MAX_COMPARISON_BANDS) return;
+  let n = comparisonBands.length + 1;
+  while(comparisonBands.some(b => b.id === `band_${n}`)) n++;
+  const color = BAND_DEFAULT_COLORS[(comparisonBands.length) % BAND_DEFAULT_COLORS.length];
+  const newBand = {
+    id: `band_${n}`,
+    name: `Bando ${n}`,
+    color,
+    visible: true
+  };
+  comparisonBands.push(newBand);
+  activeBandId = newBand.id;
+  renderComparisonUI();
+  draw();
+}
+
+function removeComparisonBand(bandId){
+  if(comparisonBands.length <= 1) return;
+  comparisonBands = comparisonBands.filter(b => b.id !== bandId);
+  const fallbackId = comparisonBands[0].id;
+  for(const [aid, cfg] of Object.entries(comparisonAssignments)){
+    if(cfg && cfg.bandId === bandId){
+      cfg.bandId = fallbackId;
+    }
+  }
+  if(activeBandId === bandId){
+    activeBandId = fallbackId;
+  }
+  renderComparisonUI();
+  renderEntityDropdown();
+  draw();
+}
+
+function assignAllianceToActiveBand(allianceId){
+  ensureInitialBands();
+  const aid = String(allianceId || '');
+  if(!aid || !activeBandId) return;
+  const prev = comparisonAssignments[aid];
+  comparisonAssignments[aid] = {
+    bandId: activeBandId,
+    visible: prev ? (prev.visible !== false) : true
+  };
+  renderComparisonUI();
+  renderEntityDropdown();
+  draw();
+}
+
+function renderComparisonUI(){
+  ensureInitialBands();
+  const activeSel = $('compActiveBand');
+  const addBtn = $('compAddBandBtn');
+  const countLabel = $('compBandCountLabel');
+  const alliesTbody = $('compAlliesBody');
+  const statsList = $('compStatsList');
+  if(!activeSel || !addBtn || !alliesTbody || !statsList) return;
+
+  activeSel.innerHTML = '';
+  for(const b of comparisonBands){
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name;
+    opt.selected = b.id === activeBandId;
+    activeSel.appendChild(opt);
+  }
+
+  addBtn.disabled = comparisonBands.length >= MAX_COMPARISON_BANDS;
+  addBtn.textContent = comparisonBands.length >= MAX_COMPARISON_BANDS
+    ? 'Máx. 5 bandos'
+    : '+ Añadir bando';
+  if(countLabel){
+    countLabel.textContent = `${comparisonBands.length} / ${MAX_COMPARISON_BANDS} bandos`;
+  }
+
+  const assignedIds = Object.keys(comparisonAssignments).filter(aid => getBandById(comparisonAssignments[aid]?.bandId));
+  if(!assignedIds.length){
+    alliesTbody.innerHTML = '<tr><td colspan="4" class="empty-table">No hay alianzas en ningún bando. Busca una arriba para añadirla al bando activo.</td></tr>';
+  } else {
+    alliesTbody.innerHTML = '';
+    for(const aid of assignedIds){
+      const cfg = comparisonAssignments[aid];
+      const band = getBandById(cfg.bandId);
+      const metrics = getAllianceMetrics(aid);
+      const isChecked = cfg.visible !== false;
+
+      const tr = document.createElement('tr');
+      const bandOptsHtml = comparisonBands.map(b =>
+        `<option value="${esc(b.id)}"${b.id === cfg.bandId ? ' selected' : ''}>${esc(b.name)}</option>`
+      ).join('');
+
+      tr.innerHTML = `
+        <td><input type="checkbox" class="tbl-check" ${isChecked ? 'checked' : ''} title="Mostrar u ocultar esta alianza"></td>
+        <td>
+          <div class="tbl-name" title="${esc(metrics.name)}">${esc(metrics.name)}</div>
+          <div class="tbl-sub">${fmt(metrics.towns)} ciud. · ${fmt(metrics.players)} jug.</div>
+        </td>
+        <td>
+          <div class="comp-band-cell">
+            <span class="comp-band-dot" style="background:${esc(band ? band.color : '#6fb7e9')}"></span>
+            <select class="comp-band-select" title="Cambiar alianza de bando">${bandOptsHtml}</select>
+          </div>
+        </td>
+        <td><button type="button" class="tbl-remove" title="Quitar alianza">✕</button></td>
+      `;
+
+      const cb = tr.querySelector('.tbl-check');
+      const bandSel = tr.querySelector('.comp-band-select');
+      const remBtn = tr.querySelector('.tbl-remove');
+
+      cb.addEventListener('change', e => {
+        comparisonAssignments[aid].visible = e.target.checked;
+        draw();
+      });
+
+      bandSel.addEventListener('change', e => {
+        comparisonAssignments[aid].bandId = e.target.value;
+        renderComparisonUI();
+        draw();
+      });
+
+      remBtn.addEventListener('click', () => {
+        delete comparisonAssignments[aid];
+        renderComparisonUI();
+        renderEntityDropdown();
+        draw();
+      });
+
+      alliesTbody.appendChild(tr);
+    }
+  }
+
+  statsList.innerHTML = '';
+  for(const b of comparisonBands){
+    const st = getBandStats(b.id);
+    const card = document.createElement('div');
+    card.className = 'comp-band-card';
+    const alliesText = st.allies.length ? st.allies.join(', ') : 'Sin alianzas asignadas';
+    const canDelete = comparisonBands.length > 1;
+
+    card.innerHTML = `
+      <div class="comp-band-top">
+        <div class="comp-band-left">
+          <input type="color" class="tbl-color comp-band-color" value="${esc(b.color)}" title="Cambiar color de ${esc(b.name)}">
+          <input type="text" class="comp-band-name-input" value="${esc(b.name)}" maxlength="30" title="Renombrar bando">
+        </div>
+        <div class="comp-band-actions">
+          <input type="checkbox" class="tbl-check comp-band-vis" ${b.visible !== false ? 'checked' : ''} title="Mostrar bando en mapa">
+          ${canDelete ? `<button type="button" class="comp-del-btn" title="Eliminar bando">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="comp-metrics">
+        <div class="comp-metric"><small>Puntos</small><b>${fmt(st.points)}</b></div>
+        <div class="comp-metric"><small>Jugadores</small><b>${fmt(st.players)}</b></div>
+        <div class="comp-metric"><small>Ciudades</small><b>${fmt(st.towns)}</b></div>
+      </div>
+      <div class="comp-band-allies"><b>Alianzas:</b> ${esc(alliesText)}</div>
+    `;
+
+    const colorInp = card.querySelector('.comp-band-color');
+    const nameInp = card.querySelector('.comp-band-name-input');
+    const visCb = card.querySelector('.comp-band-vis');
+    const delBtn = card.querySelector('.comp-del-btn');
+
+    colorInp.addEventListener('input', e => {
+      b.color = e.target.value;
+      renderComparisonUI();
+      draw();
+    });
+
+    nameInp.addEventListener('input', e => {
+      b.name = e.target.value;
+      const prevActive = activeBandId;
+      activeSel.innerHTML = '';
+      for(const item of comparisonBands){
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name || 'Bando';
+        opt.selected = item.id === prevActive;
+        activeSel.appendChild(opt);
+      }
+      alliesTbody.querySelectorAll('.comp-band-select').forEach((sel, idx) => {
+        const aid = assignedIds[idx];
+        const currentAidBand = comparisonAssignments[aid]?.bandId;
+        const curVal = sel.value;
+        sel.innerHTML = comparisonBands.map(item =>
+          `<option value="${esc(item.id)}"${item.id === (currentAidBand || curVal) ? ' selected' : ''}>${esc(item.name || 'Bando')}</option>`
+        ).join('');
+      });
+      draw();
+    });
+
+    nameInp.addEventListener('blur', () => {
+      if(!b.name || !b.name.trim()){
+        b.name = 'Bando';
+      } else {
+        b.name = b.name.trim();
+      }
+      renderComparisonUI();
+    });
+
+    visCb.addEventListener('change', e => {
+      b.visible = e.target.checked;
+      draw();
+    });
+
+    if(delBtn){
+      delBtn.addEventListener('click', () => removeComparisonBand(b.id));
+    }
+
+    statsList.appendChild(card);
+  }
+}
+
+const origSyncModeControls = syncModeControls;
+syncModeControls = function(){
+  origSyncModeControls();
+  const isComp = mode === 'comparison';
+  const isGhost = mode === 'ghost';
+  if($('compPanel')) $('compPanel').classList.toggle('active', isComp);
+  if($('entityPicker')) $('entityPicker').style.display = isGhost ? 'none' : '';
+  if($('entityLegend')) $('entityLegend').style.display = isGhost ? 'none' : '';
+  if($('selectedTableWrap')) $('selectedTableWrap').style.display = (isGhost || isComp) ? 'none' : '';
+  if($('sort')) $('sort').style.display = (isGhost || isComp) ? 'none' : '';
+  if(isComp){
+    if($('entityHeading')) $('entityHeading').textContent = 'Comparación · bandos y alianzas';
+    if($('entitySearch')) $('entitySearch').placeholder = 'Buscar alianza para añadir al bando activo…';
+    if($('entityLegend')) $('entityLegend').textContent = 'Selecciona una alianza en el desplegable para enviarla al bando activo (hasta 5 bandos).';
+    renderComparisonUI();
+  }
+};
+
+const origGetAllEntitiesSorted = getAllEntitiesSorted;
+getAllEntitiesSorted = function(){
+  if(mode === 'comparison'){
+    let counts = {};
+    for(const t of (data.towns || [])){
+      const id = String(allyFor(t));
+      counts[id] = (counts[id] || 0) + 1;
+    }
+    const entities = Object.values(data.alliances || {}).map(a => ({
+      ...a,
+      entityId: String(a.id),
+      towns: counts[String(a.id)] || a.town_count || 0
+    }));
+    if(counts['0']) entities.push({ id: '0', entityId: '0', name: 'Sin alianza', points: 0, towns: counts['0'] });
+    entities.sort((a, b) => (b.towns || 0) - (a.towns || 0) || String(a.name || '').localeCompare(String(b.name || '')));
+    return entities;
+  }
+  return origGetAllEntitiesSorted();
+};
+
+const origRenderEntityDropdown = renderEntityDropdown;
+renderEntityDropdown = function(){
+  if(mode !== 'comparison'){
+    origRenderEntityDropdown();
+    return;
+  }
+  ensureInitialBands();
+  const dropdown = $('entityDropdown');
+  const q = $('entitySearch').value.trim().toLocaleLowerCase();
+  $('clearEntitySearch').style.display = q ? 'block' : 'none';
+
+  const allEntities = getAllEntitiesSorted();
+  const filteredEntities = q
+    ? allEntities.filter(ent => String(ent.name || '').toLocaleLowerCase().includes(q))
+    : allEntities.slice(0, 80);
+
+  dropdown.innerHTML = '';
+  if(!filteredEntities.length){
+    dropdown.innerHTML = `<div class="entity-opt" style="cursor:default;color:var(--muted)">No hay coincidencias para "${esc(q)}".</div>`;
+    return;
+  }
+
+  const activeBand = getBandById(activeBandId);
+  for(const ent of filteredEntities){
+    const id = ent.entityId;
+    const assigned = comparisonAssignments[id];
+    const assignedBand = assigned ? getBandById(assigned.bandId) : null;
+    const row = document.createElement('div');
+    row.className = 'entity-opt' + (assignedBand ? ' is-selected' : '');
+    const badgeHtml = assignedBand
+      ? `<span class="entity-opt-badge" style="color:${esc(assignedBand.color)}">● ${esc(assignedBand.name)}</span>`
+      : `<span class="entity-opt-badge" style="color:var(--muted)">+ ${esc(activeBand ? activeBand.name : 'Bando')}</span>`;
+    row.innerHTML = `<span class="entity-opt-name" title="${esc(ent.name)}">${esc(ent.name)}</span><span class="entity-opt-count">${fmt(ent.towns)} ciud.</span>${badgeHtml}`;
+    row.addEventListener('click', () => {
+      assignAllianceToActiveBand(id);
+    });
+    dropdown.appendChild(row);
+  }
+};
+
+const origEntityId = entityId;
+entityId = function(t){
+  if(mode === 'comparison'){
+    const aid = String(allyFor(t) || '0');
+    const cfg = comparisonAssignments[aid];
+    if(!cfg || cfg.visible === false) return '';
+    const band = getBandById(cfg.bandId);
+    if(!band || band.visible === false) return '';
+    return band.id;
+  }
+  return origEntityId(t);
+};
+
+const origFiltered = filtered;
+filtered = function(){
+  if(mode === 'comparison'){
+    const q = $('search').value.toLocaleLowerCase();
+    return (data.towns || []).filter(t => {
+      const aid = String(allyFor(t) || '0');
+      const cfg = comparisonAssignments[aid];
+      if(!cfg || cfg.visible === false) return false;
+      const band = getBandById(cfg.bandId);
+      if(!band || band.visible === false) return false;
+      if(!q) return true;
+      const p = data.players[t.player_id] || {}, a = data.alliances[p.alliance_id] || {};
+      return [t.name, p.name, a.name, band.name, 'mar ' + seaFor(t.x, t.y)].join(' ').toLocaleLowerCase().includes(q);
+    });
+  }
+  return origFiltered();
+};
+
+const origColorFor = colorFor;
+colorFor = function(id){
+  if(mode === 'comparison'){
+    const band = getBandById(String(id || ''));
+    return band ? band.color : '#6fb7e9';
+  }
+  return origColorFor(id);
+};
+
+const origDraw = draw;
+draw = function(){
+  origDraw();
+  if(mode === 'comparison'){
+    const hasAnyVisibleBand = comparisonBands.some(b => b.visible !== false && Object.values(comparisonAssignments).some(c => c.bandId === b.id && c.visible !== false));
+    const hint = hasAnyVisibleBand ? '' : ' · Añade alianzas a los bandos para verlas en el mapa';
+    $('mapstatus').textContent = `Mostrando ${fmt(visibleTowns.length)} de ${fmt(data.towns.length)} ciudades · Zoom ${Math.round(scale*100)}%${hint}`;
+  }
+};
+
+function initComparisonControls(){
+  ensureInitialBands();
+  $('compActiveBand')?.addEventListener('change', e => {
+    activeBandId = e.target.value;
+    renderEntityDropdown();
+  });
+  $('compAddBandBtn')?.addEventListener('click', addComparisonBand);
+}
+initComparisonControls();
 </script></body></html>

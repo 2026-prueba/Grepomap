@@ -599,7 +599,8 @@ def main():
     port = int(os.environ.get("PORT", 8765))
     host = "0.0.0.0" if os.environ.get("RENDER") or os.environ.get("PORT") else "127.0.0.1"
     server = ThreadingHTTPServer((host, port), Handler)
-    print(f"\nGrepoMap disponible en http://{host}:{port}\n")
+    print(f"\nGrepoMap está disponible en http://{host}:{port}")
+    print("Deja esta ventana abierta mientras utilizas el mapa.\n")
     threading.Thread(target=lambda: scan_accessible_servers(FALLBACK_COUNTRY, False), daemon=True).start()
     if not os.environ.get("RENDER"):
         webbrowser.open(f"http://127.0.0.1:{port}")
