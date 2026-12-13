@@ -117,6 +117,7 @@ h3{margin:4px 0 10px;font-size:12px;color:#b9c9dc;text-transform:uppercase;lette
 .comp-del-btn{padding:2px 6px;font-size:11px;border-radius:6px;background:#271b24;border-color:#5b3341;color:#f3b5be}
 .comp-del-btn:hover{border-color:#e06c6c;background:#3a202b}
 .comp-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.comp-metrics-avg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
 .comp-metric{background:#0f1929;border:1px solid #22354f;border-radius:6px;padding:5px 6px;text-align:center}
 .comp-metric small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .comp-metric b{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
@@ -1126,10 +1127,16 @@ function getBandStats(bandId){
     }
   }
 
+  const playersCount = uniquePlayerIds.size;
+  const avgPointsPerPlayer = playersCount > 0 ? Math.round(totalPoints / playersCount) : 0;
+  const avgTownsPerPlayer = playersCount > 0 ? Number((totalTowns / playersCount).toFixed(1)) : 0;
+
   return {
     points: totalPoints,
-    players: uniquePlayerIds.size,
+    players: playersCount,
     towns: totalTowns,
+    avgPointsPerPlayer,
+    avgTownsPerPlayer,
     allies: allyNames
   };
 }
@@ -1289,6 +1296,10 @@ function renderComparisonUI(){
         <div class="comp-metric"><small>Puntos</small><b>${fmt(st.points)}</b></div>
         <div class="comp-metric"><small>Jugadores</small><b>${fmt(st.players)}</b></div>
         <div class="comp-metric"><small>Ciudades</small><b>${fmt(st.towns)}</b></div>
+      </div>
+      <div class="comp-metrics-avg">
+        <div class="comp-metric"><small>Media pts / jug.</small><b>${fmt(st.avgPointsPerPlayer)}</b></div>
+        <div class="comp-metric"><small>Media ciud. / jug.</small><b>${fmt(st.avgTownsPerPlayer)}</b></div>
       </div>
       <div class="comp-band-allies"><b>Alianzas:</b> ${esc(alliesText)}</div>
     `;
